@@ -1,0 +1,429 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#563b27">
+  <title>School Pages Editor | Sir Apollo Kaggwa Vocational Secondary School</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    :root {
+      --coffee:#563b27;
+      --dark:#382719;
+      --cream:#f5f0e8;
+      --paper:#fffdf9;
+      --line:#e5d9ca;
+      --muted:#71665d;
+      --gold:#b47b22;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--cream); color:#30271f; }
+    .wrap { max-width:1150px; margin:auto; padding:24px; }
+    .top,.panel,.page-card {
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:20px;
+    }
+    .top {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+    h1,h2,h3 { color:var(--dark); }
+    h1 { margin:4px 0; font-size:clamp(1.6rem,4vw,2.3rem); }
+    h2 { margin-top:0; }
+    p { line-height:1.55; }
+    .eyebrow {
+      color:var(--coffee);
+      font-size:.75rem;
+      font-weight:800;
+      letter-spacing:.1em;
+      margin:0;
+    }
+    .muted { color:var(--muted); }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; }
+    button,.button {
+      border:0;
+      border-radius:8px;
+      padding:11px 15px;
+      background:var(--coffee);
+      color:white;
+      font:inherit;
+      font-weight:700;
+      text-decoration:none;
+      cursor:pointer;
+    }
+    button.secondary,.button.secondary {
+      background:#eee5da;
+      color:var(--dark);
+    }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .status {
+      min-height:25px;
+      margin:13px 2px;
+      color:var(--coffee);
+      font-weight:650;
+    }
+    .layout {
+      display:grid;
+      grid-template-columns:minmax(230px,.8fr) minmax(0,1.7fr);
+      gap:16px;
+      align-items:start;
+    }
+    .page-list { display:grid; gap:9px; }
+    .page-card { padding:12px; }
+    .page-card button {
+      width:100%;
+      text-align:left;
+      background:#f4eee6;
+      color:var(--dark);
+      border:1px solid var(--line);
+    }
+    .page-card button.active {
+      background:var(--coffee);
+      color:white;
+    }
+    .page-card small { display:block; margin-top:5px; opacity:.8; }
+    label {
+      display:block;
+      font-weight:700;
+      color:var(--dark);
+      margin:15px 0 6px;
+    }
+    input,textarea,select {
+      display:block;
+      width:100%;
+      padding:11px;
+      border:1px solid #cfc2b4;
+      border-radius:8px;
+      background:white;
+      color:#30271f;
+      font:inherit;
+    }
+    textarea { min-height:190px; resize:vertical; }
+    #content { min-height:300px; font-family:Consolas,monospace; font-size:.9rem; }
+    .hint { color:var(--muted); font-size:.88rem; margin:6px 0; }
+    .form-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:20px; }
+    .notice {
+      padding:12px 14px;
+      background:#fff4d8;
+      border-left:4px solid var(--gold);
+      border-radius:7px;
+      margin:15px 0;
+    }
+    .empty {
+      padding:14px;
+      background:#f5f0e8;
+      border-radius:8px;
+      color:var(--muted);
+    }
+    a { color:var(--coffee); }
+    @media(max-width:760px) {
+      .wrap { padding:13px; }
+      .layout { grid-template-columns:1fr; }
+      .top { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">SIR APOLLO KAGGWA VOCATIONAL SECONDARY SCHOOL</p>
+      <h1>School Pages Editor</h1>
+      <p id="adminName" class="muted">Checking administrator access…</p>
+    </div>
+    <div class="actions">
+      <a class="button secondary" href="admin-dashboard.html">Back to Dashboard</a>
+      <button id="signOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <div class="notice">
+    <strong>Important:</strong> This editor saves page records in Supabase.
+    Publishing a page does not by itself update its public website layout.
+    Public page display connections will be added and tested separately.
+  </div>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>Website pages</h2>
+      <p class="muted">Select a page to edit, or create a new page.</p>
+      <button id="newPage" type="button">＋ Create New Page</button>
+      <div id="pageList" class="page-list" style="margin-top:14px">
+        <div class="empty">Loading pages…</div>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <h2 id="editorHeading">Create or edit a page</h2>
+      <form id="pageForm">
+        <label for="pageTitle">Page title</label>
+        <input id="pageTitle" maxlength="180" required placeholder="For example: About Our School">
+
+        <label for="pageSlug">Page URL name (slug)</label>
+        <input id="pageSlug" maxlength="100" required placeholder="about-our-school">
+        <p class="hint">Use lowercase letters, numbers and hyphens only. Example: about-our-school</p>
+
+        <label for="pageContent">Page content (JSON format)</label>
+        <textarea id="pageContent" spellcheck="false" required>{
+  "heading": "About Our School",
+  "intro": "Write the approved school introduction here."
+}</textarea>
+        <p class="hint">Enter valid JSON. Content fields can be connected to the public page template in the next stage.</p>
+
+        <label for="seoTitle">SEO title</label>
+        <input id="seoTitle" maxlength="180" placeholder="Search engine page title">
+
+        <label for="seoDescription">SEO description</label>
+        <textarea id="seoDescription" rows="3" style="min-height:85px" maxlength="320" placeholder="Brief description for search engines"></textarea>
+
+        <label for="pageStatus">Publication status</label>
+        <select id="pageStatus">
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+        </select>
+
+        <div class="form-actions">
+          <button id="saveDraft" type="button" class="secondary">Save Draft</button>
+          <button id="publishPage" type="button">Publish Page</button>
+          <button id="resetForm" type="button" class="secondary">Clear Form</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-client.js"></script>
+<script src="assets/admin-auth.js"></script>
+<script>
+"use strict";
+
+let adminContext = null;
+let originalSlug = null;
+let pages = [];
+
+const statusEl = document.getElementById("status");
+const pageListEl = document.getElementById("pageList");
+const form = document.getElementById("pageForm");
+
+function showStatus(message, isError = false) {
+  statusEl.textContent = message;
+  statusEl.style.color = isError ? "#a12b20" : "var(--coffee)";
+}
+
+function clearForm() {
+  originalSlug = null;
+  form.reset();
+  document.getElementById("editorHeading").textContent = "Create a new page";
+  document.getElementById("pageTitle").value = "";
+  document.getElementById("pageSlug").value = "";
+  document.getElementById("pageContent").value =
+    '{\n  "heading": "",\n  "intro": ""\n}';
+  document.getElementById("seoTitle").value = "";
+  document.getElementById("seoDescription").value = "";
+  document.getElementById("pageStatus").value = "draft";
+  renderPageList();
+}
+
+function selectPage(page) {
+  originalSlug = page.slug;
+  document.getElementById("editorHeading").textContent = "Editing: " + page.title;
+  document.getElementById("pageTitle").value = page.title || "";
+  document.getElementById("pageSlug").value = page.slug || "";
+  document.getElementById("pageContent").value =
+    JSON.stringify(page.content || {}, null, 2);
+  document.getElementById("seoTitle").value = page.seo_title || "";
+  document.getElementById("seoDescription").value = page.seo_description || "";
+  document.getElementById("pageStatus").value = page.status || "draft";
+  renderPageList();
+  showStatus("Selected page: " + page.title);
+}
+
+function renderPageList() {
+  pageListEl.replaceChildren();
+
+  const visiblePages = pages.filter(page => page.slug !== "home");
+
+  if (!visiblePages.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No other school pages have been added yet.";
+    pageListEl.appendChild(empty);
+    return;
+  }
+
+  visiblePages.forEach(page => {
+    const card = document.createElement("div");
+    card.className = "page-card";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = page.title || page.slug;
+    if (page.slug === originalSlug) button.classList.add("active");
+
+    const small = document.createElement("small");
+    small.textContent = page.slug + " • " + (page.status || "draft");
+
+    button.appendChild(small);
+    button.addEventListener("click", () => selectPage(page));
+    card.appendChild(button);
+    pageListEl.appendChild(card);
+  });
+}
+
+async function loadPages() {
+  pageListEl.textContent = "Loading pages…";
+
+  const { data, error } = await sakSupabase
+    .from("pages")
+    .select("slug,title,content,seo_title,seo_description,status,updated_at")
+    .order("title", { ascending: true });
+
+  if (error) throw error;
+
+  pages = data || [];
+  renderPageList();
+}
+
+function readForm() {
+  const title = document.getElementById("pageTitle").value.trim();
+  const slug = document.getElementById("pageSlug").value.trim().toLowerCase();
+  const rawContent = document.getElementById("pageContent").value.trim();
+  const seoTitle = document.getElementById("seoTitle").value.trim();
+  const seoDescription = document.getElementById("seoDescription").value.trim();
+  const pageStatus = document.getElementById("pageStatus").value;
+
+  if (!title) throw new Error("Please enter a page title.");
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error("The page URL name must use lowercase letters, numbers and single hyphens.");
+  }
+  if (slug === "home") {
+    throw new Error("Please use the existing Homepage Editor for the home page.");
+  }
+
+  let content;
+  try {
+    content = JSON.parse(rawContent);
+  } catch (error) {
+    throw new Error("Page content is not valid JSON. Check commas, quotation marks and brackets.");
+  }
+
+  if (!content || Array.isArray(content) || typeof content !== "object") {
+    throw new Error("Page content must be a JSON object.");
+  }
+
+  return {
+    title,
+    slug,
+    content,
+    seo_title: seoTitle || null,
+    seo_description: seoDescription || null,
+    status: pageStatus,
+    updated_at: new Date().toISOString()
+  };
+}
+
+async function savePage(status) {
+  const saveButtons = [
+    document.getElementById("saveDraft"),
+    document.getElementById("publishPage")
+  ];
+
+  try {
+    saveButtons.forEach(button => button.disabled = true);
+    showStatus("Saving page…");
+
+    const payload = readForm();
+    payload.status = status;
+
+    let result;
+
+    if (originalSlug) {
+      result = await sakSupabase
+        .from("pages")
+        .update(payload)
+        .eq("slug", originalSlug)
+        .select("slug")
+        .maybeSingle();
+    } else {
+      payload.created_by = adminContext.session.user.id;
+      result = await sakSupabase
+        .from("pages")
+        .insert(payload)
+        .select("slug")
+        .maybeSingle();
+    }
+
+    if (result.error) throw result.error;
+    if (!result.data) {
+      throw new Error("The page was not saved. Check your administrator permissions.");
+    }
+
+    originalSlug = payload.slug;
+    await loadPages();
+
+    const savedPage = pages.find(page => page.slug === originalSlug);
+    if (savedPage) selectPage(savedPage);
+
+    showStatus(status === "published"
+      ? "Page published in Supabase successfully. Its public display connection is a separate step."
+      : "Page draft saved successfully.");
+
+  } catch (error) {
+    showStatus(error.message || "Could not save the page.", true);
+  } finally {
+    saveButtons.forEach(button => button.disabled = false);
+  }
+}
+
+async function startEditor() {
+  try {
+    adminContext = await SAKAdmin.requireAdmin(["super_admin", "content_editor"]);
+    if (!adminContext) return;
+
+    document.getElementById("adminName").textContent =
+      "Signed in as " + adminContext.profile.full_name +
+      " • " + adminContext.profile.role.replaceAll("_", " ");
+
+    await loadPages();
+    showStatus("School Pages Editor ready.");
+  } catch (error) {
+    showStatus(error.message || "Could not open the School Pages Editor.", true);
+    pageListEl.textContent = "Page records could not be loaded.";
+  }
+}
+
+document.getElementById("newPage").addEventListener("click", () => {
+  clearForm();
+  showStatus("Enter the details for your new school page.");
+});
+
+document.getElementById("saveDraft").addEventListener("click", () => savePage("draft"));
+document.getElementById("publishPage").addEventListener("click", () => savePage("published"));
+document.getElementById("resetForm").addEventListener("click", () => {
+  clearForm();
+  showStatus("Form cleared.");
+});
+
+form.addEventListener("submit", event => event.preventDefault());
+
+document.getElementById("signOut").addEventListener("click", async () => {
+  try {
+    await SAKAdmin.signOut();
+  } catch (error) {
+    showStatus(error.message || "Sign out failed.", true);
+  }
+});
+
+startEditor();
+</script>
+</body>
+</html>
