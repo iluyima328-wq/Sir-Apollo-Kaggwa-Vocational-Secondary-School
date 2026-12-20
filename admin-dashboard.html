@@ -1,399 +1,253 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-
+  <meta name="theme-color" content="#563b27">
   <title>Administrator Dashboard | Sir Apollo Kaggwa Vocational Secondary School</title>
-
   <link rel="stylesheet" href="assets/styles.css">
-
   <style>
-    body {
-      background: #f5f0e8;
-      color: #30271f;
-    }
-
-    .admin-wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-
-    .admin-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .admin-top button,
-    .admin-actions button {
-      padding: 10px 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #563b27;
-      color: white;
-      cursor: pointer;
-    }
-
-    .admin-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin: 24px 0;
-    }
-
-    .admin-card,
-    .admin-panel {
-      background: white;
-      border: 1px solid #e5d9ca;
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .admin-card h3 {
-      margin-top: 0;
-    }
-
-    .admin-card .count {
-      font-size: 2rem;
-      font-weight: 800;
-    }
-
-    .admin-panel {
-      margin: 18px 0;
-      overflow: auto;
-    }
-
-    .admin-links {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 18px;
-    }
-
-    .admin-link-card {
-      border: 1px solid #e5d9ca;
-      border-radius: 10px;
-      padding: 16px;
-      background: #fffaf4;
-    }
-
-    .admin-link-card h3 {
-      margin-top: 0;
-    }
-
-    .admin-button {
-      display: inline-block;
-      background: #563b27;
-      color: white;
-      padding: 10px 15px;
-      border-radius: 7px;
-      text-decoration: none;
-      margin-top: 8px;
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      min-width: 650px;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-    }
-
-    .muted {
-      color: #71665d;
-    }
-
-    .status {
-      min-height: 24px;
-    }
-
-    .warning {
-      background: #fff4d8;
-      border-left: 4px solid #b47b22;
-      padding: 12px;
-    }
+    :root{--coffee:#563b27;--dark:#382719;--cream:#f5f0e8;--paper:#fffdf9;--line:#e5d9ca;--muted:#71665d;--gold:#b47b22}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:#30271f}
+    .admin-wrap{max-width:1240px;margin:auto;padding:24px}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+    .eyebrow{font-size:.76rem;letter-spacing:.11em;font-weight:800;color:var(--coffee);margin:0 0 8px}
+    h1{margin:0;font-size:clamp(1.7rem,4vw,2.5rem);color:var(--dark)}h2,h3{color:var(--dark)}h2{margin:0 0 8px}p{line-height:1.55}
+    .muted{color:var(--muted)}.welcome{margin:18px 0 6px}.admin-actions{display:flex;gap:9px;flex-wrap:wrap}
+    button,.admin-button{display:inline-block;border:0;border-radius:8px;background:var(--coffee);color:white;padding:10px 15px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+    button:hover,.admin-button:hover{background:var(--dark)}button.secondary{background:#eee5da;color:var(--dark)}
+    button:focus-visible,a:focus-visible{outline:3px solid #c58a32;outline-offset:3px}
+    .status{min-height:24px;margin:12px 2px;color:var(--coffee);font-weight:650}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-top:16px}
+    .stat,.panel,.module{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:17px}
+    .stat-label{font-size:.9rem;color:var(--muted);font-weight:650}.count{font-size:2rem;font-weight:850;color:var(--coffee);margin-top:7px}
+    .modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+    .module{display:flex;flex-direction:column;min-height:185px}.module p{color:var(--muted);margin:0 0 14px;flex:1}
+    .module-state{font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#76521c;margin:0 0 9px}
+    .module-state.ready{color:#27633e}.notice{padding:13px 15px;background:#fff4d8;border-left:4px solid var(--gold);border-radius:8px;margin:18px 0}
+    .panel{margin:18px 0;overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}
+    th,td{text-align:left;padding:11px;border-bottom:1px solid #eee;vertical-align:top}th{background:#f7f1e9;color:var(--dark)}
+    .empty{padding:16px;background:#f8f3ec;border-radius:8px;color:var(--muted)}
+    .footer-links{display:flex;gap:18px;flex-wrap:wrap;margin:24px 0}a{color:var(--coffee)}.admin-button{color:#fff}
+    @media(max-width:600px){.admin-wrap{padding:13px}.admin-top{padding:17px}.admin-actions{width:100%}.admin-actions button{flex:1}.modules{grid-template-columns:1fr}}
   </style>
 </head>
-
 <body>
-  <main class="admin-wrap">
-
-    <header class="admin-top">
-      <div>
-        <p class="eyebrow">
-          SIR APOLLO KAGGWA VOCATIONAL SECONDARY SCHOOL
-        </p>
-
-        <h1>Administrator Dashboard</h1>
-
-        <p id="adminWelcome" class="muted">
-          Checking administrator access…
-        </p>
-      </div>
-
-      <div class="admin-actions">
-        <button id="refreshButton" type="button">Refresh</button>
-        <button id="signOutButton" type="button">Sign out</button>
-      </div>
-    </header>
-
-    <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
-
-    <div class="warning">
-      <strong>Dashboard information:</strong>
-      This dashboard displays live database statistics and recent records.
-      Additional editing and publishing screens are being developed.
+<main class="admin-wrap">
+  <header class="admin-top">
+    <div>
+      <p class="eyebrow">SIR APOLLO KAGGWA VOCATIONAL SECONDARY SCHOOL</p>
+      <h1>Website Administration</h1>
+      <p id="adminWelcome" class="muted welcome">Checking administrator access…</p>
     </div>
+    <div class="admin-actions">
+      <button id="refreshButton" type="button" class="secondary">Refresh data</button>
+      <button id="signOutButton" type="button">Sign out</button>
+    </div>
+  </header>
 
-    <!-- Dashboard statistics -->
-    <section class="admin-grid" id="counts">
+  <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
 
-      <article class="admin-card">
-        <h3>Applications</h3>
-        <div class="count" id="countApplications">—</div>
+  <section aria-labelledby="overviewHeading">
+    <div class="section-head">
+      <div><h2 id="overviewHeading">Website overview</h2><p class="muted">Live totals available to your administrator account under its current permissions.</p></div>
+    </div>
+    <div class="stats">
+      <article class="stat"><div class="stat-label">Applications</div><div class="count" id="countApplications">—</div></article>
+      <article class="stat"><div class="stat-label">Enquiries</div><div class="count" id="countEnquiries">—</div></article>
+      <article class="stat"><div class="stat-label">News &amp; Events</div><div class="count" id="countNews">—</div></article>
+      <article class="stat"><div class="stat-label">Gallery Photos</div><div class="count" id="countPhotos">—</div></article>
+      <article class="stat"><div class="stat-label">Website Pages</div><div class="count" id="countPages">—</div></article>
+      <article class="stat"><div class="stat-label">Vocational Courses</div><div class="count" id="countCourses">—</div></article>
+      <article class="stat"><div class="stat-label">Documents</div><div class="count" id="countDocuments">—</div></article>
+      <article class="stat"><div class="stat-label">Calendar Events</div><div class="count" id="countCalendar">—</div></article>
+    </div>
+  </section>
+
+  <div class="notice"><strong>Important:</strong> This is the central administration home. The Homepage Editor is the existing editing screen. Other modules are clearly marked until their secure management screens and public-page connections are implemented.</div>
+
+  <section aria-labelledby="contentHeading">
+    <div class="section-head"><div><h2 id="contentHeading">Website content and administration</h2><p class="muted">Open the available editor or review the modules planned for connection.</p></div></div>
+    <div class="modules">
+      <article class="module">
+        <div class="module-state ready">Available</div><h3>Homepage Editor</h3>
+        <p>Edit homepage headings, welcome message, school introduction and headteacher information. Draft and publish controls are in the existing editor.</p>
+        <a class="admin-button" href="admin-homepage-editor.html">Open Homepage Editor</a>
       </article>
+      <article class="module"><div class="module-state">To be connected</div><h3>School Pages</h3><p>Manage About, Academics, Admissions, Contact and other public page content stored in the pages table.</p><span class="muted">Management screen not yet available.</span></article>
+      <article class="module"><div class="module-state">To be connected</div><h3>Vocational Courses</h3><p>Manage course descriptions, display order and publication status.</p><span class="muted">Management screen not yet available.</span></article>
+      <article class="module"><div class="module-state">To be connected</div><h3>News &amp; Events</h3><p>Create drafts, publish announcements and manage school news and events.</p><span class="muted">Management screen not yet available.</span></article>
+      <article class="module"><div class="module-state">To be connected</div><h3>Gallery &amp; Photos</h3><p>Organise albums, captions, photographs and publication status.</p><span class="muted">Management screen not yet available. Storage setup is also required for uploads.</span></article>
+      <article class="module"><div class="module-state">To be connected</div><h3>Documents</h3><p>Manage prospectuses, application forms, circulars, school rules and other downloadable files.</p><span class="muted">Management screen not yet available.</span></article>
+      <article class="module"><div class="module-state">Role restricted</div><h3>Admissions &amp; Enquiries</h3><p>Review applications, update application statuses and respond to enquiries and visitation requests.</p><span id="admissionsAccess" class="muted">Checking role permissions…</span></article>
+      <article class="module"><div class="module-state">To be connected</div><h3>School Calendar</h3><p>Manage term dates, examinations, meetings, holidays and school activities.</p><span class="muted">Management screen not yet available.</span></article>
+      <article class="module"><div class="module-state">Super administrator</div><h3>Website Settings</h3><p>Manage approved public settings such as school contact details and website presentation.</p><span id="settingsAccess" class="muted">Checking role permissions…</span></article>
+      <article class="module"><div class="module-state">Super administrator</div><h3>Administrator Accounts</h3><p>Review administrator profiles and assigned roles. Creating Auth users requires a secure invitation or trusted administrative process.</p><span id="adminsAccess" class="muted">Checking role permissions…</span></article>
+      <article class="module"><div class="module-state">Super administrator</div><h3>Activity Records</h3><p>Review administrator activity records when logging has been implemented for the relevant actions.</p><span id="activityAccess" class="muted">Checking role permissions…</span></article>
+      <article class="module"><div class="module-state">Planned</div><h3>Visitor Statistics</h3><p>Connect privacy-conscious website analytics and display reporting in the dashboard.</p><span class="muted">Analytics reporting is not connected here yet.</span></article>
+    </div>
+  </section>
 
-      <article class="admin-card">
-        <h3>Enquiries</h3>
-        <div class="count" id="countEnquiries">—</div>
-      </article>
+  <section class="panel" aria-labelledby="applicationsHeading">
+    <h2 id="applicationsHeading">Recent applications</h2>
+    <p class="muted">Applicant records are available only to super administrators and admissions officers.</p>
+    <div id="applicationsTable" class="empty">Loading application records…</div>
+  </section>
 
-      <article class="admin-card">
-        <h3>News & Events</h3>
-        <div class="count" id="countNews">—</div>
-      </article>
+  <section class="panel" id="activityPanel" hidden aria-labelledby="activityHeading">
+    <h2 id="activityHeading">Recent administrator activity</h2>
+    <div id="activityTable" class="empty">Loading activity records…</div>
+  </section>
 
-      <article class="admin-card">
-        <h3>Gallery Photos</h3>
-        <div class="count" id="countPhotos">—</div>
-      </article>
+  <nav class="footer-links" aria-label="Dashboard shortcuts">
+    <a href="index.html">Open public website</a>
+    <a href="admin-homepage-editor.html">Homepage editor</a>
+  </nav>
+</main>
 
-    </section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-client.js"></script>
+<script src="assets/admin-auth.js"></script>
+<script>
+"use strict";
+let adminContext = null;
+const statusEl = document.getElementById("dashboardStatus");
+const allowedAdmissions = ["super_admin", "admissions_officer"];
 
-    <!-- Website content management -->
-    <section class="admin-panel">
+async function countRecords(table, elementId) {
+  const target = document.getElementById(elementId);
+  try {
+    const { count, error } = await sakSupabase.from(table).select("*", { count: "exact", head: true });
+    if (error) throw error;
+    target.textContent = count ?? 0;
+  } catch (error) {
+    target.textContent = "—";
+    target.title = error.message || "Count unavailable for this role.";
+  }
+}
 
-      <h2>Website Content Management</h2>
+function renderTable(container, headers, rows, emptyMessage) {
+  if (!rows || rows.length === 0) {
+    container.className = "empty";
+    container.textContent = emptyMessage;
+    return;
+  }
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+  headers.forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    headerRow.appendChild(th);
+  });
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  rows.forEach(row => {
+    const tr = document.createElement("tr");
+    row.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value == null ? "" : String(value);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  container.className = "";
+  container.replaceChildren(table);
+}
 
-      <p>
-        Manage the school's public website content using the administrator
-        tools. Access depends on your assigned administrator role.
-      </p>
+async function loadApplications(profile) {
+  const target = document.getElementById("applicationsTable");
+  if (!allowedAdmissions.includes(profile.role)) {
+    target.className = "empty";
+    target.textContent = "Your administrator role does not include access to applicant records.";
+    return;
+  }
+  const { data, error } = await sakSupabase
+    .from("admissions_applications")
+    .select("reference_number,student_full_name,class_applying_for,status,submitted_at")
+    .order("submitted_at", { ascending: false })
+    .limit(8);
+  if (error) throw error;
+  renderTable(target, ["Reference", "Student", "Class", "Status", "Submitted"],
+    (data || []).map(row => [
+      row.reference_number, row.student_full_name, row.class_applying_for, row.status,
+      row.submitted_at ? new Date(row.submitted_at).toLocaleString() : ""
+    ]), "No applications have been submitted yet.");
+}
 
-      <div class="admin-links">
+async function loadActivity(profile) {
+  if (profile.role !== "super_admin") return;
+  const panel = document.getElementById("activityPanel");
+  panel.hidden = false;
+  const target = document.getElementById("activityTable");
+  try {
+    const { data, error } = await sakSupabase.from("admin_activity_logs")
+      .select("action,affected_table,details,created_at")
+      .order("created_at", { ascending: false }).limit(8);
+    if (error) throw error;
+    renderTable(target, ["Action", "Area", "Details", "Date"],
+      (data || []).map(row => [
+        row.action, row.affected_table, row.details ? JSON.stringify(row.details) : "",
+        row.created_at ? new Date(row.created_at).toLocaleString() : ""
+      ]), "No administrator activity records are available yet.");
+  } catch (error) {
+    target.className = "empty";
+    target.textContent = "Activity records could not be loaded: " + (error.message || "access unavailable");
+  }
+}
 
-        <article class="admin-link-card">
-          <h3>Homepage Editor</h3>
-          <p>
-            Edit the homepage headings, welcome message, school introduction
-            and headteacher information.
-          </p>
-          <a class="admin-button" href="admin-homepage-editor.html">
-            Open Homepage Editor
-          </a>
-        </article>
+async function loadDashboard() {
+  try {
+    if (!adminContext) adminContext = await SAKAdmin.requireAdmin();
+    if (!adminContext) return;
+    const profile = adminContext.profile;
+    document.getElementById("adminWelcome").textContent =
+      "Signed in as " + profile.full_name + " • " + profile.role.replaceAll("_", " ");
+    const isSuper = profile.role === "super_admin";
+    const canAdmissions = allowedAdmissions.includes(profile.role);
+    document.getElementById("admissionsAccess").textContent = canAdmissions
+      ? "Your role can access admissions records. The management screen is not yet available."
+      : "Your role does not have admissions access.";
+    document.getElementById("settingsAccess").textContent = isSuper
+      ? "Your role has permission to manage administrator-level settings; editor screen pending."
+      : "Access is reserved for the super administrator.";
+    document.getElementById("adminsAccess").textContent = isSuper
+      ? "Your role can manage existing administrator profiles; account-management screen pending."
+      : "Access is reserved for the super administrator.";
+    document.getElementById("activityAccess").textContent = isSuper
+      ? "Your role can view activity records below."
+      : "Access is reserved for the super administrator.";
 
-        <article class="admin-link-card">
-          <h3>School Pages</h3>
-          <p>
-            Manage information on the school's public pages.
-          </p>
-          <span class="muted">Management screen to be added.</span>
-        </article>
+    await Promise.all([
+      countRecords("admissions_applications", "countApplications"),
+      countRecords("enquiries", "countEnquiries"),
+      countRecords("news_events", "countNews"),
+      countRecords("gallery_photos", "countPhotos"),
+      countRecords("pages", "countPages"),
+      countRecords("vocational_courses", "countCourses"),
+      countRecords("downloadable_documents", "countDocuments"),
+      countRecords("school_calendar", "countCalendar")
+    ]);
+    await loadApplications(profile);
+    await loadActivity(profile);
+    statusEl.textContent = "Dashboard data loaded.";
+  } catch (error) {
+    statusEl.textContent = error.message || "Unable to load dashboard. Check the administrator session and Supabase connection.";
+  }
+}
 
-        <article class="admin-link-card">
-          <h3>Vocational Courses</h3>
-          <p>
-            Manage the school's vocational course information.
-          </p>
-          <span class="muted">Management screen to be added.</span>
-        </article>
-
-        <article class="admin-link-card">
-          <h3>News & Events</h3>
-          <p>
-            Manage school announcements, news and events.
-          </p>
-          <span class="muted">Management screen to be added.</span>
-        </article>
-
-        <article class="admin-link-card">
-          <h3>Gallery</h3>
-          <p>
-            Manage school photographs and gallery albums.
-          </p>
-          <span class="muted">Management screen to be added.</span>
-        </article>
-
-        <article class="admin-link-card">
-          <h3>Documents</h3>
-          <p>
-            Manage downloadable school documents and resources.
-          </p>
-          <span class="muted">Management screen to be added.</span>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- Recent applications -->
-    <section class="admin-panel">
-
-      <h2>Recent Applications</h2>
-
-      <p class="muted">
-        Only admissions officers and super administrators can read
-        applicant records.
-      </p>
-
-      <div id="applicationsTable">Loading…</div>
-
-    </section>
-
-    <p>
-      <a href="index.html">Open Public Website</a>
-    </p>
-
-  </main>
-
-  <!-- Supabase and administrator authentication -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/supabase-client.js"></script>
-  <script src="assets/admin-auth.js"></script>
-
-  <script>
-    let adminContext = null;
-
-    const statusEl = document.getElementById("dashboardStatus");
-
-    async function countRecords(table, elementId) {
-      const { count, error } = await sakSupabase
-        .from(table)
-        .select("*", { count: "exact", head: true });
-
-      if (error) {
-        document.getElementById(elementId).textContent = "Restricted";
-        return;
-      }
-
-      document.getElementById(elementId).textContent = count ?? 0;
-    }
-
-    async function loadDashboard() {
-      try {
-        if (!adminContext) {
-          adminContext = await SAKAdmin.requireAdmin();
-        }
-
-        if (!adminContext) return;
-
-        const profile = adminContext.profile;
-
-        document.getElementById("adminWelcome").textContent =
-          `Signed in as ${profile.full_name} • ${profile.role.replaceAll("_", " ")}`;
-
-        await Promise.all([
-          countRecords("admissions_applications", "countApplications"),
-          countRecords("enquiries", "countEnquiries"),
-          countRecords("news_events", "countNews"),
-          countRecords("gallery_photos", "countPhotos")
-        ]);
-
-        if (
-          ["super_admin", "admissions_officer"].includes(profile.role)
-        ) {
-          const { data, error } = await sakSupabase
-            .from("admissions_applications")
-            .select(
-              "reference_number,student_full_name,class_applying_for,status,submitted_at"
-            )
-            .order("submitted_at", { ascending: false })
-            .limit(8);
-
-          if (error) throw error;
-
-          const target = document.getElementById("applicationsTable");
-
-          if (!data || data.length === 0) {
-            target.textContent =
-              "No applications have been submitted yet.";
-          } else {
-            const table = document.createElement("table");
-
-            table.innerHTML = `
-              <thead>
-                <tr>
-                  <th>Reference</th>
-                  <th>Student</th>
-                  <th>Class</th>
-                  <th>Status</th>
-                  <th>Submitted</th>
-                </tr>
-              </thead>
-            `;
-
-            const tbody = document.createElement("tbody");
-
-            data.forEach(row => {
-              const tr = document.createElement("tr");
-
-              [
-                row.reference_number,
-                row.student_full_name,
-                row.class_applying_for,
-                row.status,
-                row.submitted_at
-                  ? new Date(row.submitted_at).toLocaleString()
-                  : ""
-              ].forEach(value => {
-                const td = document.createElement("td");
-                td.textContent = value ?? "";
-                tr.appendChild(td);
-              });
-
-              tbody.appendChild(tr);
-            });
-
-            table.appendChild(tbody);
-            target.replaceChildren(table);
-          }
-        } else {
-          document.getElementById("applicationsTable").textContent =
-            "Your role does not include access to applicant records.";
-        }
-
-        statusEl.textContent = "Dashboard data loaded.";
-
-      } catch (error) {
-        statusEl.textContent =
-          error.message || "Unable to load dashboard.";
-      }
-    }
-
-    document
-      .getElementById("refreshButton")
-      .addEventListener("click", loadDashboard);
-
-    document
-      .getElementById("signOutButton")
-      .addEventListener("click", () => {
-        SAKAdmin.signOut().catch(error => {
-          statusEl.textContent = error.message;
-        });
-      });
-
-    loadDashboard();
-  </script>
-
+document.getElementById("refreshButton").addEventListener("click", () => {
+  statusEl.textContent = "Refreshing dashboard data…";
+  loadDashboard();
+});
+document.getElementById("signOutButton").addEventListener("click", async () => {
+  try { await SAKAdmin.signOut(); }
+  catch (error) { statusEl.textContent = error.message || "Sign out failed."; }
+});
+loadDashboard();
+</script>
 </body>
 </html>
