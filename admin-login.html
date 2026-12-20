@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Administrator Login | Sir Apollo Kaggwa Vocational Secondary School</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--cream,#f5efe5)}
+    .admin-login{width:min(100%,460px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 16px 48px #39271922}
+    .admin-login img{width:76px;height:76px;object-fit:contain;display:block;margin:0 auto 12px}
+    .admin-login h1,.admin-login p{text-align:center}
+    .admin-login label{display:block;margin:16px 0;font-weight:600}
+    .admin-login input{display:block;width:100%;padding:13px;border:1px solid #cbbba8;border-radius:9px;margin-top:7px}
+    .admin-login button{width:100%;padding:13px;border:0;border-radius:9px;background:#553923;color:#fff;font-weight:700;cursor:pointer}
+    .admin-message{min-height:24px;color:#8b2d20;font-size:.94rem}
+    .admin-small{font-size:.88rem;color:#6b625b}
+  </style>
+</head>
+<body>
+  <main class="admin-login">
+    <img src="assets/school-badge.webp" alt="School badge">
+    <p class="eyebrow">PRIVATE ADMINISTRATION AREA</p>
+    <h1>Administrator sign in</h1>
+    <p>Sign in using an account created and approved by the school.</p>
+    <form id="adminLoginForm">
+      <label>Email address<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in securely</button>
+      <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="admin-small">Public registration is disabled. Contact the school’s authorised super administrator if you need access.</p>
+    <p><a href="index.html">← Return to the school website</a></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/supabase-client.js"></script>
+  <script src="assets/admin-auth.js"></script>
+  <script>
+    const form=document.getElementById('adminLoginForm'),message=document.getElementById('adminMessage');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();message.textContent='Signing in…';
+      const fd=new FormData(form);
+      try{await SAKAdmin.signIn(fd.get('email'),fd.get('password'));location.href='admin-dashboard.html';}
+      catch(err){message.textContent=err.message||'Sign-in failed. Check your details and try again.';}
+    });
+  </script>
+</body></html>
