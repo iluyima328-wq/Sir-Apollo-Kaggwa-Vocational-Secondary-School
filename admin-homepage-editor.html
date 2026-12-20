@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homepage Editor | Sir Apollo Kaggwa Vocational Secondary School</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    body {
+      background: #f5f0e8;
+      color: #30251e;
+      font-family: Arial, sans-serif;
+      margin: 0;
+    }
+
+    .editor-shell {
+      max-width: 1050px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+
+    .editor-header {
+      background: #493326;
+      color: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .editor-card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 17px 0 7px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #cbbdaf;
+      border-radius: 7px;
+      font: inherit;
+      background: #fff;
+      color: #30251e;
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 19px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #493326;
+      color: white;
+    }
+
+    button.secondary {
+      background: #80644f;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    #message {
+      padding: 12px;
+      border-radius: 7px;
+      margin-top: 15px;
+      display: none;
+    }
+
+    .success {
+      display: block !important;
+      background: #e5f4e8;
+      color: #175b2a;
+    }
+
+    .error {
+      display: block !important;
+      background: #fbe8e6;
+      color: #8a2118;
+    }
+
+    .muted {
+      color: #75685e;
+      font-size: .92rem;
+    }
+
+    a {
+      color: #493326;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="editor-shell">
+    <header class="editor-header">
+      <h1>Homepage Editor</h1>
+      <p>Sir Apollo Kaggwa Vocational Secondary School</p>
+      <p id="adminName">Checking administrator access...</p>
+      <a href="admin-dashboard.html" style="color:#fff;">← Back to Dashboard</a>
+    </header>
+
+    <section class="editor-card">
+      <h2>Homepage content</h2>
+      <p class="muted">
+        Edit the main homepage wording below. Save as a draft before publishing.
+      </p>
+
+      <label for="pageTitle">Page title</label>
+      <input id="pageTitle" maxlength="150">
+
+      <label for="heroTitle">Main homepage heading</label>
+      <input id="heroTitle" maxlength="180">
+
+      <label for="heroSubtitle">Homepage introduction below the main heading</label>
+      <textarea id="heroSubtitle" maxlength="1000"></textarea>
+
+      <label for="introHeading">School introduction heading</label>
+      <input id="introHeading" maxlength="180">
+
+      <label for="introText">School introduction</label>
+      <textarea id="introText" maxlength="3000"></textarea>
+
+      <label for="welcomeHeading">Headteacher welcome heading</label>
+      <input id="welcomeHeading" maxlength="180">
+
+      <label for="welcomeText">Headteacher welcome message</label>
+      <textarea id="welcomeText" maxlength="3000"></textarea>
+
+      <label for="headteacherName">Headteacher name</label>
+      <input id="headteacherName" maxlength="150">
+
+      <label for="seoTitle">Search engine title</label>
+      <input id="seoTitle" maxlength="180">
+
+      <label for="seoDescription">Search engine description</label>
+      <textarea id="seoDescription" maxlength="300"></textarea>
+
+      <label for="pageStatus">Publication status</label>
+      <select id="pageStatus">
+        <option value="draft">Save as draft</option>
+        <option value="published">Published</option>
+      </select>
+
+      <div class="actions">
+        <button type="button" id="saveDraft">Save Draft</button>
+        <button type="button" id="publishPage">Publish Homepage Content</button>
+        <button type="button" class="secondary" id="reloadPage">Reload Saved Content</button>
+      </div>
+
+      <div id="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="editor-card">
+      <h2>Important information</h2>
+      <p>
+        This editor stores homepage content in the existing Supabase
+        <strong>pages</strong> table under the slug <strong>home</strong>.
+      </p>
+      <p class="muted">
+        The public homepage must also be connected to these saved fields
+        before changes appear to visitors. Saving here does not automatically
+        change the homepage HTML or its photographs.
+      </p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/supabase-client.js"></script>
+  <script src="assets/admin-auth.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const message = $("message");
+      let adminSession = null;
+
+      function showMessage(text, type) {
+        message.textContent = text;
+        message.className = type;
+      }
+
+      function getContent() {
+        return {
+          heroTitle: $("heroTitle").value.trim(),
+          heroSubtitle: $("heroSubtitle").value.trim(),
+          introHeading: $("introHeading").value.trim(),
+          introText: $("introText").value.trim(),
+          welcomeHeading: $("welcomeHeading").value.trim(),
+          welcomeText: $("welcomeText").value.trim(),
+          headteacherName: $("headteacherName").value.trim()
+        };
+      }
+
+      function fillForm(row) {
+        const content = row.content || {};
+
+        $("pageTitle").value = row.title || "";
+        $("heroTitle").value = content.heroTitle || "";
+        $("heroSubtitle").value = content.heroSubtitle || "";
+        $("introHeading").value = content.introHeading || "";
+        $("introText").value = content.introText || "";
+        $("welcomeHeading").value = content.welcomeHeading || "";
+        $("welcomeText").value = content.welcomeText || "";
+        $("headteacherName").value = content.headteacherName || "";
+        $("seoTitle").value = row.seo_title || "";
+        $("seoDescription").value = row.seo_description || "";
+        $("pageStatus").value = row.status || "draft";
+      }
+
+      async function loadHomepage() {
+        showMessage("Loading saved homepage content...", "success");
+
+        const { data, error } = await window.sakSupabase
+          .from("pages")
+          .select("id, slug, title, content, seo_title, seo_description, status")
+          .eq("slug", "home")
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+          fillForm(data);
+          showMessage("Saved homepage content loaded.", "success");
+        } else {
+          $("pageTitle").value = "Sir Apollo Kaggwa Vocational Secondary School";
+          $("heroTitle").value = "Welcome to Sir Apollo Kaggwa Vocational Secondary School";
+          $("heroSubtitle").value = "Learning, practical skills and responsible school life.";
+          $("introHeading").value = "Learning with purpose. Skills for life.";
+          $("introText").value = "Sir Apollo Kaggwa Vocational Secondary School is a day and boarding school located in Manyangwa / Kabbubu, Gayaza, Kasangati Town Council, Wakiso District, Uganda.";
+          $("welcomeHeading").value = "A message of welcome";
+          $("welcomeText").value = "Welcome to Sir Apollo Kaggwa Vocational Secondary School. We are committed to supporting learners through academic education, practical skills and responsible school life.";
+          $("headteacherName").value = "Nakakembo Mariam";
+          $("seoTitle").value = "Sir Apollo Kaggwa Vocational Secondary School";
+          $("seoDescription").value = "Discover academic education, vocational studies and school life at Sir Apollo Kaggwa Vocational Secondary School.";
+          $("pageStatus").value = "draft";
+          showMessage("No saved homepage record exists yet. Review the suggested content and save it.", "success");
+        }
+      }
+
+      async function saveHomepage(status) {
+        if (!adminSession) {
+          throw new Error("Administrator session is not available. Please sign in again.");
+        }
+
+        const title = $("pageTitle").value.trim();
+
+        if (!title || !$("heroTitle").value.trim()) {
+          throw new Error("Please enter the page title and main homepage heading.");
+        }
+
+        const record = {
+          slug: "home",
+          title: title,
+          content: getContent(),
+          seo_title: $("seoTitle").value.trim() || null,
+          seo_description: $("seoDescription").value.trim() || null,
+          status: status,
+          created_by: adminSession.session.user.id,
+          updated_at: new Date().toISOString()
+        };
+
+        $("saveDraft").disabled = true;
+        $("publishPage").disabled = true;
+
+        try {
+          const { error } = await window.sakSupabase
+            .from("pages")
+            .upsert(record, { onConflict: "slug" });
+
+          if (error) throw error;
+
+          $("pageStatus").value = status;
+          showMessage(
+            status === "published"
+              ? "Homepage content saved with Published status."
+              : "Homepage content saved as a draft.",
+            "success"
+          );
+        } finally {
+          $("saveDraft").disabled = false;
+          $("publishPage").disabled = false;
+        }
+      }
+
+      async function startEditor() {
+        if (!window.sakSupabase || !window.SAKAdmin) {
+          throw new Error("The Supabase connection or administrator scripts did not load.");
+        }
+
+        adminSession = await window.SAKAdmin.requireAdmin([
+          "super_admin",
+          "content_editor"
+        ]);
+
+        if (!adminSession) return;
+
+        $("adminName").textContent =
+          "Signed in as: " + adminSession.profile.full_name;
+
+        await loadHomepage();
+      }
+
+      $("saveDraft").addEventListener("click", async () => {
+        try {
+          await saveHomepage("draft");
+        } catch (error) {
+          showMessage(error.message || "Unable to save the draft.", "error");
+        }
+      });
+
+      $("publishPage").addEventListener("click", async () => {
+        const confirmed = window.confirm(
+          "Save this homepage record with Published status?"
+        );
+        if (!confirmed) return;
+
+        try {
+          await saveHomepage("published");
+        } catch (error) {
+          showMessage(error.message || "Unable to publish the content.", "error");
+        }
+      });
+
+      $("reloadPage").addEventListener("click", async () => {
+        try {
+          await loadHomepage();
+        } catch (error) {
+          showMessage(error.message || "Unable to reload homepage content.", "error");
+        }
+      });
+
+      startEditor().catch((error) => {
+        showMessage(error.message || "Administrator access could not be verified.", "error");
+      });
+    })();
+  </script>
+</body>
+</html>
